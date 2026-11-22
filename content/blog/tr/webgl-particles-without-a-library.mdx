@@ -1,0 +1,92 @@
+---
+title: "30.000 nokta, 3D kütüphanesi yok: bu sitenin arka planı nasıl çiziliyor"
+seoTitle: "Kütüphanesiz WebGL parçacıkları"
+description: "Bu sitenin arkasındaki parçacık alanı ham WebGL ile nasıl çiziliyor: tek çizim çağrısı, shader’da harmanlanan beş şekil ve onu erişilebilir tutan seçimler."
+date: 2026-11-22
+category: web
+tags: [web, webgl, shaders, animation, performance]
+cover: /images/blog/webgl-particles-without-a-library.png
+coverAlt: "Siyah zemin üzerinde birkaç bin küçük noktadan çizilmiş bir küre; noktaların bir bölümü turuncu"
+---
+
+Bu sitenin arka planı, kaydırdıkça şekil değiştiren bir nokta bulutu: güneşin altında bir düzlük, bir küre, halkalı bir çekirdek, tel kafes bir küp, sarmal bir galaksi. Bir 3D kütüphanesinin işi gibi görünüyor. Oysa tek bir canvas, tek bir shader programı ve tek bir çizim çağrısı; doğrudan tarayıcının WebGL API’siyle yazıldı. Bu yazı nasıl çalıştığını ve neden böyle yaptığımı anlatıyor.
+
+## Neden kütüphane yok
+
+WebGL, OpenGL ES 2.0’a yakından uyan ve bir `canvas` öğesinin içine çizen bir tarayıcı API’sidir [1]. Bir sahne kütüphanesi bunun üstüne kameralar, mesh’ler, materyaller ve yükleyiciler ekler. Bu arka planın hiçbirine ihtiyacı yok. Ekrandaki her şey aynı temel öğe, yani nokta; dolayısıyla bütün renderer bir konum listesi ve iki küçük shader’dan ibaret. Bu sitenin önceki sürümü benzer bir efekt için bir 3D kütüphanesi yüklüyordu; bu sürüm o bağımlılığı kaldırdı.
+
+Bedeli, projeksiyon matematiğini kendiniz yazmanızdır. Noktalar için bu birkaç satırdır.
+
+## Tek tampon, beş şekil
+
+Sayfa masaüstünde 30.000, küçük ekranlarda 11.000 nokta kullanır. Her nokta, her şekil için bir tane olmak üzere beş konumu beş vertex attribute olarak, ayrıca dört rastgele sayıyı saklar. Bunlar tohumlu (seeded) bir rastgele fonksiyonla bir kez üretilir, böylece bulut her ziyarette aynıdır, ve bir kez yüklenir.
+
+Sayfanın bölümleri istedikleri şekli bir `data-scene` özniteliğiyle bildirir. Her karede betik hangi bölümün pencereye girdiğini okur ve bunu 0 ile 4 arasında tek bir sayıya, `uP`’ye çevirir. Gerisini vertex shader yapar:
+
+```glsl
+float w(float s, float k) { return max(0., 1. - abs(s - k)); }
+
+// inside main():
+float wA = w(s, 0.), wB = w(s, 1.), wC = w(s, 2.);
+vec3 position = wA * aA + wB * aB + wC * aC; // …and so on for five shapes
+```
+
+`s = 1.4` iken şekil 1’in ağırlığı 0,6, şekil 2’ninki 0,4’tür; diğerleri sıfırdır. 30.000 noktayı küreden halkaya taşımak işlemciye hiçbir şeye mal olmaz, çünkü işlemci yalnızca tek bir uniform’u değiştirir. Her nokta `s`’ye küçük bir rastgele kayma da ekler; böylece noktalar biraz farklı anlarda yola çıkar ve şekiller kaymak yerine birbirinin içine dökülür.
+
+Ardından bütün bulut, `POINTS` kipinde tek bir `drawArrays` çağrısıyla çizilir [2].
+
+## Yumurta sorunu
+
+İlk sürüm her noktayı alışılmış yolla yansıtıyordu: x ve y’yi kameraya uzaklığa böl. Geniş bir monitörde, bir kenarda duran güneş yumurta biçiminde çıkıyordu. Bu doğru perspektiftir; geniş açılı bir görüntünün merkezinden uzaktaki bir küre gerçekten elipse yansır. Ama göze yanlış görünür.
+
+Çözüm, her noktayı bir çapa artı yerel bir kayma olarak ele almaktır. Çapa, şeklin sahnede durduğu yerdir ve normal biçimde yansıtılır. Kayma, yani noktanın kendi şekli içindeki konumu, şekil mercek ekseninin üstündeymiş gibi yansıtılır:
+
+```glsl
+float d = dAnchor - local.z;
+vec2 ndc = (anchor.xy / dAnchor + local.xy / d) * vec2(2.4142 / uAspect, 2.4142);
+```
+
+Şekiller iç derinliklerini korur ve bir top her pencere genişliğinde yuvarlak kalır.
+
+## Toplanan ışık, toplanmayan mürekkep
+
+Koyu temada noktalar ışık gibi davranır: üst üste geldikleri yerde parlaklaşırlar. Açık temada bu işe yaramaz, çünkü soluk bir zemine ışık eklemek beyaz üstüne beyaz verir. Orada noktaların kâğıdı mürekkep gibi örtmesi gerekir.
+
+WebGL’in `blendFunc` fonksiyonu, yeni pikselin daha önce çizilenle nasıl birleştirileceğini belirler [3]. Fragment shader rengi premultiplied olarak yazarsa tek bir ayar iki temaya da yeter:
+
+```glsl
+// gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+gl_FragColor = mix(vec4(glow, 0.), vec4(ink, cover), uLight);
+```
+
+Alfa 0 iken renk zemine eklenir. Alfa 1 iken onun yerini alır. Tema değiştirmek yalnızca bir uniform’u ve temizleme rengini değiştirir.
+
+## Nazik kalmak
+
+Süs amaçlı bir canvas okura hiçbir şeye mal olmamalıdır.
+
+- Canvas yardımcı teknolojilerden gizlidir ve işaretçi olaylarını yok sayar; bu yüzden hiçbir bağlantının önüne geçmez.
+- Tarayıcıların arka plandaki sekmelerde duraklattığı `requestAnimationFrame` içinde çizer [4].
+- Piksel oranının bir üst sınırı vardır; yüksek yoğunluklu bir ekran görünür bir kazanç olmadan dört kat piksel çizmez.
+- `prefers-reduced-motion` açıksa, yani siteye gereksiz hareketi azaltmasını söyleyen tercih [5], alan canlanmayı bırakır ve yalnızca kaydırmayla değişir. Bu ayarı [Azaltılmış hareket ve erişilebilirlik](/tr/blog/reduced-motion-accessibility) yazısında daha ayrıntılı anlattım.
+- WebGL kullanılamıyorsa hiçbir şey çizilmez ve sayfa aynı kalır. Hiçbir içerik canvas’a bağlı değildir.
+
+## Ne zaman kütüphane kullanmalı
+
+Bu yaklaşım dar bir duruma uyar: tek bir temel öğenin, bir formülle hareket eden çok sayıda kopyası. Sahne yüklenen modellere, aydınlatmaya, gölgelere ya da nesneleri fareyle seçmeye ihtiyaç duyduğu anda bir kütüphane boyutunun hakkını verir. Buradaki ders daha küçük: aracı seçmeden önce efektin neye ihtiyacı olduğuna bakın.
+
+## Özet
+
+- Bir nokta bulutu için bir konum tamponu, iki shader ve tek bir `drawArrays` çağrısı yeter [2].
+- Her şekli bir vertex attribute olarak saklamak, shader’ın tek bir uniform ile aralarında geçiş yapmasını sağlar.
+- Her şekli kendi ekseninde yansıtmak, küreleri geniş ekranlarda yuvarlak tutar.
+- Premultiplied renk, tek bir harmanlama fonksiyonuyla hem toplanan ışığı hem opak mürekkebi karşılar [3].
+- Gizliyken duraklayın [4], azaltılmış harekete saygı gösterin [5] ve içeriği canvas’tan bağımsız tutun.
+
+## Kaynaklar
+
+1. MDN Web Docs. “WebGL: 2D and 3D graphics for the web.” https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API
+2. MDN Web Docs. “WebGLRenderingContext: drawArrays() method.” https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/drawArrays
+3. MDN Web Docs. “WebGLRenderingContext: blendFunc() method.” https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/blendFunc
+4. MDN Web Docs. “Window: requestAnimationFrame() method.” https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame
+5. MDN Web Docs. “prefers-reduced-motion.” https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
