@@ -1,14 +1,25 @@
-import { Familjen_Grotesk, JetBrains_Mono, Newsreader } from 'next/font/google';
+import { GeistMono } from 'geist/font/mono';
+import { GeistSans } from 'geist/font/sans';
 import localFont from 'next/font/local';
 
-// latin-ext covers Turkish (ğ, ş, ı, İ); the browser only downloads it on pages that use those letters.
-export const display = Familjen_Grotesk({ subsets: ['latin', 'latin-ext'], variable: '--font-familjen', display: 'swap' });
-export const prose = Newsreader({ subsets: ['latin', 'latin-ext'], variable: '--font-newsreader', style: ['normal', 'italic'], display: 'swap' });
-export const mono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-jetbrains', display: 'swap' });
+/**
+ * Every font file ships with the project (the `geist` package and app/font), so a build never
+ * has to reach a font service: the production server cannot connect to Google Fonts.
+ * The Latin files include Latin Extended, which covers Turkish (ğ, ş, ı, İ).
+ */
+export const serif = localFont({
+  src: [
+    { path: '../app/font/InstrumentSerif-Regular.ttf', weight: '400', style: 'normal' },
+    { path: '../app/font/InstrumentSerif-Italic.ttf', weight: '400', style: 'italic' }
+  ],
+  variable: '--font-instrument',
+  display: 'swap'
+});
+
 /**
  * Persian: IRANYekanX (licensed, files in app/font). The FaNum cut draws 0–9 as Persian digits.
- * Only the Persian pages use it (see globals.css), so it is not preloaded and English and
- * Turkish pages never download it.
+ * Persian pages put it first (see globals.css); it is not preloaded, and English and Turkish
+ * pages never download it.
  */
 export const persian = localFont({
   src: [
@@ -21,4 +32,4 @@ export const persian = localFont({
   preload: false
 });
 
-export const fontVariables = `${display.variable} ${prose.variable} ${mono.variable} ${persian.variable}`;
+export const fontVariables = `${serif.variable} ${GeistSans.variable} ${GeistMono.variable} ${persian.variable}`;

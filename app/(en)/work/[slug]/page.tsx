@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
-import ProjectView, { projectMetadata, projectParams } from '@/components/views/ProjectView';
+import { ProjectPage, projectMetadata, projectParams } from '@/views/Work';
+
+type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
 export const generateStaticParams = () => projectParams('en');
 
-export async function generateMetadata(props: PageProps<'/work/[slug]'>): Promise<Metadata> {
-  return projectMetadata((await props.params).slug, 'en');
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return projectMetadata((await params).slug, 'en');
 }
 
-export default async function ProjectPage(props: PageProps<'/work/[slug]'>) {
-  return <ProjectView slug={(await props.params).slug} locale="en" />;
+export default async function Page({ params }: Props) {
+  return <ProjectPage slug={(await params).slug} locale="en" />;
 }

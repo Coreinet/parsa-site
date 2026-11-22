@@ -1,8 +1,7 @@
-import { LocaleWork } from '@/components/i18n/LocalePages';
-import { translatedMetadata } from '@/lib/metadata';
+import { WorkIndex, workMetadata } from '@/views/Work';
 
-export const metadata = translatedMetadata('tr', '/work');
+export const metadata = workMetadata('tr');
 
 export default function Page() {
-  return <LocaleWork locale="tr" />;
+  return <WorkIndex locale="tr" />;
 }

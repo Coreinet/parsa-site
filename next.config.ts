@@ -34,6 +34,13 @@ const nextConfig: NextConfig = {
   },
   // Old URLs from earlier versions of the site.
   async redirects() {
+    // The site moved from Vercel to its own server. A build that runs on Vercel serves nothing
+    // but permanent redirects to the same path on the new address, so links and search results
+    // for the old address keep working. The Search Console verification file stays reachable:
+    // the old property has to remain verified to use its "Change of address" tool.
+    if (process.env.VERCEL) {
+      return [{ source: '/:path((?!google[0-9a-f]+\.html$).*)', destination: 'https://parsa.ireg.fun/:path', statusCode: 301 }];
+    }
     return [
       { source: '/log', destination: '/blog', permanent: true },
       { source: '/log/category/:category', destination: '/blog', permanent: true },

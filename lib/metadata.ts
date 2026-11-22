@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { copy, languageAlternates, LOCALE_META, LOCALES, localePath, splitLocale, type Locale, type Translated, type TranslatedPath } from '@/content/i18n';
+import { copy, languageAlternates, LOCALE_META, LOCALES, splitLocale, type Locale } from '@/content/i18n';
 import { site } from '@/content/site';
 import { SITE_URL } from '@/lib/site-url';
 
@@ -13,10 +13,8 @@ export const DEFAULT_OG_IMAGE = OG_IMAGES.en;
 
 export const siteViewport: Viewport = {
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F1F2EE' },
-    { media: '(prefers-color-scheme: dark)', color: '#0F1112' }
-  ]
+  themeColor: '#060607',
+  colorScheme: 'dark'
 };
 
 /** Site-wide defaults for a language's root layout. */
@@ -89,7 +87,3 @@ export function pageMetadata({ title, description, path, type = 'website', image
     twitter: { card: 'summary_large_image', title, description, images: [image.url] }
   };
 }
-
-/** Metadata for a page of the Persian or Turkish site, from its copy in content/i18n.ts. */
-export const translatedMetadata = (locale: Translated, path: TranslatedPath, type?: PageMeta['type']): Metadata =>
-  pageMetadata({ ...copy[locale].meta[path], path: localePath(locale, path), type });

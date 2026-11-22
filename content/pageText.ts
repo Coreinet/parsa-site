@@ -43,7 +43,7 @@ export const pageText = {
       related: 'Related articles'
     },
     topic: {
-      metaTitle: '{topic} – articles and projects by Parsa Alizadeh',
+      metaTitle: '{topic} – a topic guide by Parsa Alizadeh',
       metaSuffix: 'Articles and projects by Parsa Alizadeh.',
       guideBy: 'A topic guide by',
       guideRest: ': one article to start with, deeper articles, and the projects where it comes up in real work.',
@@ -180,7 +180,7 @@ export const pageText = {
   tr: {
     categories: { web: 'Web', mobile: 'Mobil', ai: 'Yapay zekâ', engineering: 'Mühendislik', notes: 'Notlar' },
     blog: {
-      metaTitle: 'Blog – Parsa Alizadeh',
+      metaTitle: 'Blog – Parsa Alizadeh | Web, mobil ve yapay zekâ yazıları',
       metaDescription: 'Parsa Alizadeh’in web geliştirme, mobil geliştirme, yapay zekâ mühendisliği ve arama üzerine yazıları; her iddia için kaynaklarıyla.',
       title: 'Parsa Alizadeh’in blogu',
       homeTitle: 'Blog',
@@ -211,7 +211,7 @@ export const pageText = {
       related: 'İlgili yazılar'
     },
     topic: {
-      metaTitle: '{topic} – Parsa Alizadeh’in yazıları ve projeleri',
+      metaTitle: '{topic} – Parsa Alizadeh’in konu rehberi',
       metaSuffix: 'Parsa Alizadeh’in yazıları ve projeleri.',
       guideBy: 'Konu rehberi:',
       guideRest: '. Başlamak için bir yazı, daha derin yazılar ve konunun gerçek işte karşımıza çıktığı projeler.',

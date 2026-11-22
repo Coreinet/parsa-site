@@ -1,1 +1,5 @@
-export { default } from '@/components/layout/NotFoundView';
+import { NotFound } from '@/views/Contact';
+
+export default function Page() {
+  return <NotFound locale="en" />;
+}

@@ -1,7 +1,7 @@
-import { blogMetadata, BlogView } from '@/components/views/IndexViews';
+import { BlogIndex, blogMetadata } from '@/views/Blog';
 
 export const metadata = blogMetadata('en');
 
-export default function BlogPage() {
-  return <BlogView locale="en" />;
+export default function Page() {
+  return <BlogIndex locale="en" />;
 }

@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
-import ArticleView, { articleMetadata, articleParams } from '@/components/views/ArticleView';
+import { ArticlePage, articleMetadata, articleParams } from '@/views/Blog';
+
+type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
 export const generateStaticParams = () => articleParams('fa');
 
-export async function generateMetadata(props: PageProps<'/fa/blog/[slug]'>): Promise<Metadata> {
-  return articleMetadata((await props.params).slug, 'fa');
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return articleMetadata((await params).slug, 'fa');
 }
 
-export default async function ArticlePage(props: PageProps<'/fa/blog/[slug]'>) {
-  return <ArticleView slug={(await props.params).slug} locale="fa" />;
+export default async function Page({ params }: Props) {
+  return <ArticlePage slug={(await params).slug} locale="fa" />;
 }

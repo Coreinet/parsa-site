@@ -4,52 +4,60 @@ import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
 
 const W = 1200, H = 630;
-const photoW = 420;
-const sans = 'font-family="Helvetica, Arial, Segoe UI, sans-serif"';
+const photoW = 430;
+const C = { bg: '#060607', text: '#edeae3', dim: '#85817a', soft: '#aaa69d', ember: '#ff5a1f' };
+const serif = 'font-family="Georgia, Times New Roman, serif"';
+const sans = 'font-family="Segoe UI, Tahoma, Helvetica, Arial, sans-serif"';
 const mono = 'font-family="Consolas, Menlo, Segoe UI, monospace"';
 
 await mkdir('public/images/og', { recursive: true });
 
-const photo = await sharp('public/images/parsa-alizadeh.jpg')
-  .resize(photoW, H, { fit: 'cover', position: 'attention' })
-  .grayscale()
-  .toBuffer();
+const photo = await sharp('public/images/parsa-alizadeh.jpg').resize(photoW, H, { fit: 'cover', position: 'attention' }).grayscale().toBuffer();
+
+// The photo fades into the black stage on its inner edge.
+const fade = innerEdgeOnRight =>
+  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${photoW}" height="${H}">
+  <defs><linearGradient id="f" x1="${innerEdgeOnRight ? 1 : 0}" x2="${innerEdgeOnRight ? 0 : 1}" y1="0" y2="0"><stop offset="0" stop-color="${C.bg}"/><stop offset=".55" stop-color="${C.bg}" stop-opacity="0"/></linearGradient></defs>
+  <rect width="${photoW}" height="${H}" fill="url(#f)"/></svg>`);
 
 const email = 'parsa.alizadeh.inet@gmail.com';
+const stage = cx => `<defs><radialGradient id="g"><stop offset="0" stop-color="${C.ember}" stop-opacity=".3"/><stop offset="1" stop-color="${C.ember}" stop-opacity="0"/></radialGradient></defs>
+  <rect width="${W}" height="${H}" fill="${C.bg}"/><circle cx="${cx}" cy="330" r="420" fill="url(#g)"/>`;
 
 // Latin cards: text on the left, photo on the right.
-const latin = (path, line) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-  <rect width="${W}" height="${H}" fill="#F1F2EE"/>
-  <text x="72" y="118" ${mono} font-size="24" fill="#2A36E8">${path}</text>
-  <text x="68" y="270" ${sans} font-size="112" font-weight="700" letter-spacing="-5" fill="#121416">Parsa</text>
-  <text x="68" y="382" ${sans} font-size="112" font-weight="700" letter-spacing="-5" fill="none" stroke="#121416" stroke-width="2.5">Alizadeh</text>
-  <text x="72" y="470" ${sans} font-size="34" fill="#4A4F55">${line}</text>
-  <rect x="72" y="530" width="10" height="10" fill="#2A36E8"/>
-  <text x="96" y="541" ${mono} font-size="22" fill="#6E747A">${email}</text>
+const latin = line => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  ${stage(700)}
+  <circle cx="80" cy="96" r="7" fill="${C.ember}"/>
+  <text x="104" y="104" ${mono} font-size="22" letter-spacing="3" fill="${C.dim}">${line}</text>
+  <text x="68" y="300" ${serif} font-size="150" letter-spacing="-4" fill="${C.text}">Parsa</text>
+  <text x="128" y="440" ${serif} font-size="150" font-style="italic" letter-spacing="-4" fill="${C.ember}">Alizadeh</text>
+  <text x="72" y="556" ${mono} font-size="22" fill="${C.soft}">${email}</text>
 </svg>`;
 
 // Persian card: mirrored, photo on the left and right-to-left text on the right; the Latin name stays below.
 const right = W - 72;
 const persian = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-  <rect width="${W}" height="${H}" fill="#F1F2EE"/>
-  <text x="${right}" y="118" text-anchor="end" ${mono} font-size="24" fill="#2A36E8">/fa/about</text>
-  <text x="${right}" y="262" text-anchor="start" direction="rtl" ${sans} font-size="104" font-weight="700" fill="#121416">پارسا</text>
-  <text x="${right}" y="384" text-anchor="start" direction="rtl" ${sans} font-size="104" font-weight="700" fill="#6E747A">علیزاده</text>
-  <text x="${right}" y="440" text-anchor="end" ${mono} font-size="28" fill="#4A4F55">Parsa Alizadeh</text>
-  <text x="${right}" y="500" text-anchor="start" direction="rtl" ${sans} font-size="32" fill="#4A4F55">توسعه‌دهنده‌ی نرم‌افزار · وب، موبایل و هوش مصنوعی</text>
-  <rect x="${right - 10}" y="550" width="10" height="10" fill="#2A36E8"/>
-  <text x="${right - 24}" y="561" text-anchor="end" ${mono} font-size="22" fill="#6E747A">${email}</text>
+  ${stage(500)}
+  <circle cx="${right - 8}" cy="96" r="7" fill="${C.ember}"/>
+  <text x="${right - 32}" y="106" text-anchor="start" direction="rtl" ${sans} font-size="26" fill="${C.dim}">توسعه‌دهنده‌ی نرم‌افزار · وب، موبایل و هوش مصنوعی</text>
+  <text x="${right}" y="290" text-anchor="start" direction="rtl" ${sans} font-size="128" font-weight="700" fill="${C.text}">پارسا</text>
+  <text x="${right}" y="430" text-anchor="start" direction="rtl" ${sans} font-size="128" font-weight="700" fill="${C.ember}">علیزاده</text>
+  <text x="${right}" y="500" text-anchor="end" ${serif} font-size="34" font-style="italic" fill="${C.soft}">Parsa Alizadeh</text>
+  <text x="${right}" y="556" text-anchor="end" ${mono} font-size="22" fill="${C.soft}">${email}</text>
 </svg>`;
 
 const cards = [
-  { file: 'parsa-alizadeh.png', svg: latin('/about', 'Software developer · Web, Mobile &amp; AI'), photoLeft: W - photoW },
-  { file: 'parsa-alizadeh-tr.png', svg: latin('/tr/about', 'Yazılım geliştirici · Web, Mobil ve Yapay Zekâ'), photoLeft: W - photoW },
+  { file: 'parsa-alizadeh.png', svg: latin('SOFTWARE DEVELOPER · WEB, MOBILE &amp; AI'), photoLeft: W - photoW },
+  { file: 'parsa-alizadeh-tr.png', svg: latin('YAZILIM GELİŞTİRİCİ · WEB, MOBİL, YAPAY ZEKÂ'), photoLeft: W - photoW },
   { file: 'parsa-alizadeh-fa.png', svg: persian, photoLeft: 0 }
 ];
 
 for (const { file, svg, photoLeft } of cards) {
   await sharp(Buffer.from(svg))
-    .composite([{ input: photo, left: photoLeft, top: 0 }])
+    .composite([
+      { input: photo, left: photoLeft, top: 0 },
+      { input: fade(photoLeft === 0), left: photoLeft, top: 0 }
+    ])
     .png({ compressionLevel: 9 })
     .toFile(`public/images/og/${file}`);
   console.log('wrote', file);

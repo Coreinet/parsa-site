@@ -1,8 +1,7 @@
-import { LocaleContact } from '@/components/i18n/LocalePages';
-import { translatedMetadata } from '@/lib/metadata';
+import { Contact, contactMetadata } from '@/views/Contact';
 
-export const metadata = translatedMetadata('tr', '/contact');
+export const metadata = contactMetadata('tr');
 
 export default function Page() {
-  return <LocaleContact locale="tr" />;
+  return <Contact locale="tr" />;
 }

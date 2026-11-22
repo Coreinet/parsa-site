@@ -52,6 +52,8 @@ export function personSchema(): Json {
     // Shown on the About page: freelance since 2024.
     hasOccupation: { '@type': 'Occupation', name: 'Freelance software developer' },
     description: site.description,
+    // Tells this Parsa Alizadeh apart from other people with the same name.
+    disambiguatingDescription: `Freelance software developer for web, mobile and AI; ${site.socials.map(s => `${s.label}: ${s.handle}`).join(', ')}.`,
     knowsAbout: [...site.knowsAbout],
     // Shown on the page as "Languages: Persian, English, Turkish" (content/site.ts facts).
     knowsLanguage: [
@@ -139,6 +141,7 @@ export function articleSchema(article: Article): Json {
     articleSection: article.category,
     keywords: article.tags.join(', '),
     wordCount: article.body.split(/\s+/).filter(Boolean).length,
+    timeRequired: `PT${article.readingMinutes}M`,
     inLanguage: article.locale,
     ...(article.locale === 'en' ? {} : { translationOfWork: { '@id': `${absoluteUrl(`/blog/${article.slug}`)}#article` } })
   };
@@ -258,6 +261,19 @@ export function translatedPageSchema(
     // The English home page is the WebSite node itself, so only inner pages point to a translated page.
     ...(path === '/' ? {} : { translationOfWork: { '@id': path === '/about' ? PROFILE_PAGE_ID : `${absoluteUrl(path)}#page` } }),
     inLanguage: locale
+  };
+}
+
+/** The questions and answers shown on the About page, as a FAQPage about the same Person. */
+export function faqSchema(path: string, items: { q: string; a: string }[]): Json {
+  const url = absoluteUrl(path);
+  return {
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    url,
+    about: { '@id': PERSON_ID },
+    inLanguage: splitLocale(path).locale,
+    mainEntity: items.map(item => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } }))
   };
 }
 

@@ -1,12 +1,12 @@
-import SiteShell from '@/components/layout/SiteShell';
-import { copy } from '@/content/i18n';
+import Shell from '@/components/Shell';
+import { scenes } from '@/content/scenes';
 import { baseMetadata, siteViewport } from '@/lib/metadata';
 
-const meta = copy.tr.meta['/'];
+const meta = scenes('tr').meta['/'];
 
 export const metadata = baseMetadata('tr', meta.title, meta.description);
 export const viewport = siteViewport;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <SiteShell locale="tr">{children}</SiteShell>;
+  return <Shell locale="tr">{children}</Shell>;
 }

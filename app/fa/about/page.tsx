@@ -1,8 +1,7 @@
-import { LocaleAbout } from '@/components/i18n/LocalePages';
-import { translatedMetadata } from '@/lib/metadata';
+import { About, aboutMetadata } from '@/views/About';
 
-export const metadata = translatedMetadata('fa', '/about', 'profile');
+export const metadata = aboutMetadata('fa');
 
 export default function Page() {
-  return <LocaleAbout locale="fa" />;
+  return <About locale="fa" />;
 }

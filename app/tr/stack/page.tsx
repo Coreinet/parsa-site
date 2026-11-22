@@ -1,7 +1,7 @@
-import { stackMetadata, StackView } from '@/components/views/IndexViews';
+import { Stack, stackMetadata } from '@/views/About';
 
 export const metadata = stackMetadata('tr');
 
-export default function StackPage() {
-  return <StackView locale="tr" />;
+export default function Page() {
+  return <Stack locale="tr" />;
 }

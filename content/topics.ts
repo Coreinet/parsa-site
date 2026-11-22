@@ -23,7 +23,7 @@ export const topics: Topic[] = [
     definition:
       'AI engineering is the work of building software around machine learning models: retrieving the right information, understanding how the models work, and running them inside real products.',
     pillar: 'retrieval-augmented-generation',
-    supporting: ['transformer-attention-explained', 'vector-search-hnsw', 'evaluating-rag-systems', 'llm-quantization'],
+    supporting: ['transformer-attention-explained', 'llm-tokenization-bpe', 'vector-search-hnsw', 'evaluating-rag-systems', 'llm-quantization'],
     projects: []
   },
   {
@@ -32,7 +32,7 @@ export const topics: Topic[] = [
     definition:
       'Web performance is how quickly and smoothly a page loads and responds; accessibility is whether everyone, including people with disabilities, can use it. Both are measurable qualities of a website.',
     pillar: 'core-web-vitals-lcp',
-    supporting: ['reduced-motion-accessibility'],
+    supporting: ['reduced-motion-accessibility', 'webgl-particles-without-a-library'],
     projects: []
   },
   {
