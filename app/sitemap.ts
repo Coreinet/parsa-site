@@ -39,6 +39,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...everyLanguage('/blog', { ...lastModified, changeFrequency: 'weekly', priority: 0.9 }),
     ...everyLanguage('/stack', { changeFrequency: 'monthly', priority: 0.6 }),
     ...everyLanguage('/contact', { changeFrequency: 'yearly', priority: 0.7 }),
+    // Privacy policy of the Knot Box game (Google Play links to it); English only.
+    ...everyLanguage('/games/knot-box/privacy', { changeFrequency: 'yearly', priority: 0.3 }, ['en']),
     ...topics.flatMap(t => everyLanguage(`/topics/${t.id}`, { ...lastModified, changeFrequency: 'monthly', priority: 0.7 })),
     ...projects.flatMap(p =>
       everyLanguage(

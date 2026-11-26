@@ -45,7 +45,10 @@ const nextConfig: NextConfig = {
       { source: '/log', destination: '/blog', permanent: true },
       { source: '/log/category/:category', destination: '/blog', permanent: true },
       { source: '/log/rss.xml', destination: '/blog/rss.xml', permanent: true },
-      { source: '/log/:slug', destination: '/blog/:slug', permanent: true }
+      { source: '/log/:slug', destination: '/blog/:slug', permanent: true },
+      // Game pages (privacy policies for Google Play) exist in English only; the language
+      // switch in the header would otherwise lead to a 404.
+      { source: '/:lang(fa|tr)/games/:path*', destination: '/games/:path*', permanent: false }
     ];
   }
 };
