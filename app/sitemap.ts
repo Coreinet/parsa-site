@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { languageAlternates, LOCALES, localePath, type Locale } from '@/content/i18n';
+import { GAMES_PATH, games, privacyPath } from '@/content/games';
 import { site } from '@/content/site';
 import { topics } from '@/content/topics';
 import { getArticle, getArticles, getProjects, localesOf } from '@/lib/content';
@@ -39,8 +40,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...everyLanguage('/blog', { ...lastModified, changeFrequency: 'weekly', priority: 0.9 }),
     ...everyLanguage('/stack', { changeFrequency: 'monthly', priority: 0.6 }),
     ...everyLanguage('/contact', { changeFrequency: 'yearly', priority: 0.7 }),
-    // Privacy policy of the Knot Box game (Google Play links to it); English only.
-    ...everyLanguage('/games/knot-box/privacy', { changeFrequency: 'yearly', priority: 0.3 }, ['en']),
+    // Games and their privacy policies (Google Play links to these); English only.
+    ...everyLanguage(GAMES_PATH, { changeFrequency: 'monthly', priority: 0.5 }, ['en']),
+    ...games.flatMap(g => everyLanguage(privacyPath(g.slug), { changeFrequency: 'yearly', priority: 0.3 }, ['en'])),
     ...topics.flatMap(t => everyLanguage(`/topics/${t.id}`, { ...lastModified, changeFrequency: 'monthly', priority: 0.7 })),
     ...projects.flatMap(p =>
       everyLanguage(

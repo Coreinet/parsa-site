@@ -4,6 +4,7 @@ import '@/app/globals.css';
 import Header from '@/components/Header';
 import LocalTime from '@/components/LocalTime';
 import { LOCALE_META, ui, type Locale } from '@/content/i18n';
+import { GAMES_PATH, gamesLabel } from '@/content/games';
 import { pagesFor } from '@/content/nav';
 import { scenes } from '@/content/scenes';
 import { site } from '@/content/site';
@@ -48,6 +49,11 @@ export default function Shell({ locale, children }: { locale: Locale; children: 
                         </Link>
                       </li>
                     ))}
+                    <li>
+                      <Link href={GAMES_PATH} className="text-text-2 transition-colors hover:text-text">
+                        {gamesLabel[locale]}
+                      </Link>
+                    </li>
                   </ul>
                 </nav>
                 <div className="grid content-start gap-3">

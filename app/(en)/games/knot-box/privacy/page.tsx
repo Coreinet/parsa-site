@@ -25,6 +25,7 @@ export default function Page() {
         scene={4}
         crumbs={[
           { name: 'Home', href: '/' },
+          { name: 'Games', href: '/games' },
           { name: 'Knot Box privacy', href: PATH }
         ]}
         title={
